@@ -1,0 +1,14 @@
+{
+  "name": "taskflow-project-management",
+  "version": "1.0.0",
+  "description": "Collaborative full-stack project management tool (Trello/Asana style) with real-time WebSockets, auth, boards, tasks, comments, and notifications.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/seed.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

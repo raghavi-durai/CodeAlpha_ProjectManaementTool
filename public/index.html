@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Collaborative Project Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="auth-shell hidden">
+    <div class="auth-hero">
+      <div class="brand-row">
+        <div class="brand-mark">TF</div>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+      <h1>Organize work, align teams, and ship faster together.</h1>
+      <p class="auth-hero-sub">
+        Create group project boards, assign tasks with clear priorities, collaborate in real-time comments, and stay updated with live WebSocket notifications.
+      </p>
+      <div class="feature-pills">
+        <div class="feature-pill">Group Projects &amp; Members</div>
+        <div class="feature-pill">Drag &amp; Drop Kanban Boards</div>
+        <div class="feature-pill">Task Comments &amp; Threads</div>
+        <div class="feature-pill">Live WebSocket Sync</div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="auth-tab active" type="button">Sign in</button>
+          <button id="tab-register" class="auth-tab" type="button">Create account</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" placeholder="you@company.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+
+          <div class="demo-box">
+            <div class="demo-title">Quick demo accounts (password: <code>password123</code>)</div>
+            <div class="demo-buttons">
+              <button type="button" class="demo-btn" data-email="alex@taskflow.io">Alex Rivera</button>
+              <button type="button" class="demo-btn" data-email="maya@taskflow.io">Maya Lin</button>
+              <button type="button" class="demo-btn" data-email="sam@taskflow.io">Sam Patel</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" type="text" placeholder="Jordan Lee" required minlength="2" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" placeholder="jordan@company.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div id="reg-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE VIEW -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-mark sm">TF</div>
+          <span class="brand-name">TaskFlow</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" title="Close sidebar" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span>Projects</span>
+          <button id="new-project-btn" class="icon-btn-sm" title="Create project" aria-label="Create project">+</button>
+        </div>
+        <nav id="project-list" class="project-nav"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="current-user-card" class="user-card"></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" title="Sign out">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" class="icon-btn mobile-only" title="Open menu" aria-label="Open menu">☰</button>
+          <div id="active-project-header" class="project-header-info">
+            <h2 id="board-title">Select a project</h2>
+            <p id="board-subtitle" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="ws-status" class="ws-pill offline" title="Real-time connection status">
+            <span class="ws-dot"></span>
+            <span id="ws-label">Offline</span>
+          </div>
+
+          <div id="members-bar" class="members-bar hidden">
+            <div id="member-avatars" class="avatar-stack"></div>
+            <button id="manage-members-btn" class="btn btn-secondary btn-sm">Team</button>
+            <button id="project-settings-btn" class="icon-btn" title="Project settings" aria-label="Project settings">⚙</button>
+          </div>
+
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+
+          <div class="notif-wrap">
+            <button id="notif-btn" class="icon-btn" title="Notifications" aria-label="Notifications">
+              🔔
+              <span id="notif-badge" class="badge hidden">0</span>
+            </button>
+            <div id="notif-panel" class="notif-panel hidden">
+              <div class="notif-header">
+                <strong>Notifications</strong>
+                <button id="mark-all-read-btn" class="link-btn">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Board Toolbar -->
+      <div id="board-toolbar" class="toolbar hidden">
+        <div class="toolbar-left">
+          <input id="search-input" class="search-input" type="search" placeholder="Search tasks..." />
+          <select id="priority-filter" class="select-sm" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select id="assignee-filter" class="select-sm" aria-label="Filter by assignee">
+            <option value="">All assignees</option>
+          </select>
+          <label class="toggle-chip">
+            <input id="my-tasks-filter" type="checkbox" />
+            <span>My tasks</span>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button id="add-column-btn" class="btn btn-secondary btn-sm">+ Add column</button>
+          <button id="new-task-btn" class="btn btn-primary btn-sm">+ New task</button>
+        </div>
+      </div>
+
+      <!-- Board Canvas -->
+      <main id="board-canvas" class="board-canvas">
+        <div id="empty-state" class="empty-state hidden">
+          <h3>No projects yet</h3>
+          <p>Create your first group project to start organizing tasks with your team.</p>
+          <button id="empty-new-project-btn" class="btn btn-primary">Create Project</button>
+        </div>
+        <div id="columns-container" class="columns-container"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
